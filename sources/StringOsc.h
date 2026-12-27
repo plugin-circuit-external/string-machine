@@ -19,6 +19,7 @@ public:
     void setFrequency(float frequency);
     void process(float *const outputs[2], const float *const detune[2], float bend, unsigned count);
     void clear();
+    void clearShapers();
 
 private:
     float fSampleRate = 0;

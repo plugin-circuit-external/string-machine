@@ -16,6 +16,15 @@ void StringFilters::init(const Settings *settings, double sampleRate)
     fHighshelfEq.init(sampleRate);
 }
 
+void StringFilters::clear()
+{
+    fLowpassUpper.clear();
+    fHighpassUpper.clear();
+    fLowpassLower.clear();
+    fHighpassLower.clear();
+    fHighshelfEq.clear();
+}
+
 void StringFilters::process(const float *const inputs[2], float *const outputs[3], float noteFreq, unsigned count)
 {
     Settings settings = *fSettings;

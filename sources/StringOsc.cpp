@@ -88,3 +88,9 @@ void StringOsc::clear()
     fFilter[0].clear();
     fFilter[1].clear();
 }
+
+void StringOsc::clearShapers()
+{
+    fShaper[0].clear();
+    fShaper[1].clear();
+}

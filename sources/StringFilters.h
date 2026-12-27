@@ -19,6 +19,8 @@ public:
 
     void init(const Settings *settings, double sampleRate);
 
+    void clear();
+
     void process(const float *const inputs[2], float *const outputs[3], float noteFreq, unsigned count);
 
 private:

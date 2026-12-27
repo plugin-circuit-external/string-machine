@@ -60,6 +60,8 @@ void StringSynth::init(double sampleRate)
     }
 
     fChorus.init(sampleRate);
+    applySettings();
+    fHasPlayed = false;
 
     for (unsigned ch = 0; ch < 16; ++ch)
         resetAllControllers(ch);
@@ -67,6 +69,8 @@ void StringSynth::init(double sampleRate)
 
 void StringSynth::handleMessage(const uint8_t *msg)
 {
+    applySettings();
+
     unsigned status = msg[0];
     unsigned channel = status & 0x0f;
     unsigned d1 = msg[1] & 0x7f;
@@ -159,6 +163,9 @@ void StringSynth::resetAllControllers(unsigned channel)
 
 void StringSynth::generate(float *outputs[2], unsigned count)
 {
+    applySettings();
+    fHasPlayed = true;
+
     auto &voicesUsed = fVoicesUsed;
     auto &voicesFree = fVoicesFree;
     float detuneAmount = fDetuneAmount;
@@ -256,11 +263,37 @@ void StringSynth::setPolyphony(int value)
     value = (value < 1) ? 1 : value;
     value = (value > PolyphonyLimit) ? PolyphonyLimit : value;
 
-    if (fPolyphony == (unsigned)value)
-        return;
+    fWantedPolyphony = value;
+}
 
-    fPolyphony = value;
-    allSoundOffAllChannels();
+void StringSynth::applySettings()
+{
+    unsigned polyphony = fWantedPolyphony;
+    if (fPolyphony != polyphony) {
+        fPolyphony = polyphony;
+        allSoundOffAllChannels();
+    }
+
+    fChorus.setAnalogMode(fWantedAnalogMode);
+}
+
+// Everything that sounds on or runs on, as in a new instance
+void StringSynth::restart()
+{
+    for (unsigned i = 0; i < PolyphonyLimit; ++i) {
+        Voice &voice = fVoicesReserved[i];
+        clearFinishedVoice(voice);
+        voice.osc.clearShapers();
+        voice.flt.clear();
+    }
+
+    for (NoiseLFO &lfo : fDetuneLFO)
+        lfo.clear();
+    fLastDetuneUpper = 0.0;
+    fLastDetuneLower = 0.0;
+
+    fChorus.clear();
+    fHasPlayed = false;
 }
 
 void StringSynth::noteOn(unsigned channel, unsigned note, unsigned vel)
@@ -318,6 +351,10 @@ void StringSynth::allSoundOff(unsigned channel)
         voicesUsed.erase(it++);
         voicesFree.push_back(&voice);
     }
+
+    // hosts reset with this message on every channel
+    if (voicesUsed.empty() && fHasPlayed)
+        restart();
 }
 
 void StringSynth::allSoundOffAllChannels()

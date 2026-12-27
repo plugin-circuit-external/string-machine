@@ -7,6 +7,7 @@
 #include "dsp/AHDSREnvelope.h"
 #include "dsp/NoiseLFO.hpp"
 #include <pl_list.hpp>
+#include <atomic>
 #include <memory>
 #include <cstdint>
 
@@ -50,8 +51,11 @@ public:
     float getMasterGain() const { return fMasterGain; }
     void setMasterGain(float value) { fMasterGain = value; }
 
-    unsigned getPolyphony() const { return fPolyphony; }
+    // These two end notes or clear the delay lines. They may come from any thread, the audio thread does it: applySettings
+    unsigned getPolyphony() const { return fWantedPolyphony; }
     void setPolyphony(int value);
+    bool getAnalogMode() const { return fWantedAnalogMode; }
+    void setAnalogMode(bool analog) { fWantedAnalogMode = analog; }
 
     float getLastDetuneUpper() const { return fLastDetuneUpper; }
     float getLastDetuneLower() const { return fLastDetuneLower; }
@@ -95,6 +99,9 @@ private:
     float fMasterGain = 0;
 
     unsigned fPolyphony = 16;
+    std::atomic<unsigned> fWantedPolyphony{16};
+    std::atomic<bool> fWantedAnalogMode{true};
+    bool fHasPlayed = false; // since the last restart
 
     struct RpnIdentifier {
         unsigned registered : 1;
@@ -115,6 +122,8 @@ private:
     Controllers fControllers[16];
 
 private:
+    void applySettings();
+    void restart();
     void noteOn(unsigned channel, unsigned note, unsigned vel);
     void noteOff(unsigned channel, unsigned note, unsigned vel);
     void allNotesOff(unsigned channel);

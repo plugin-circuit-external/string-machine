@@ -29,6 +29,11 @@ builds use `-ffast-math`. Rounding then moves the phases of the oscillators, by 
 
 - Two note-ons on one key and one note-off left a note hanging. The second note-on now ends the first note.
 - After a change of sample rate the envelope kept the times of the old one.
+- Loading a state or a preset while notes sounded could crash: another polyphony ended the notes from the host's thread, and another chorus
+  model cleared the delay lines there. The audio thread does both now, before it plays on.
+- "All sound off" left the chorus sounding for 5 ms. When no note is left it now clears everything that sounds or runs on, so that a reset by the host equals a
+  new instance.
+- The output ends at 40 dBFS, which only extreme settings reach. Some hosts take more for a fault and silence it.
 
 ## What doesn't work, as in the original
 
@@ -47,6 +52,6 @@ Not tested: the page in a native host, touch.
   text goes through NanoVG too (`FontEngine`). All widgets are drawn in one NanoVG frame, which `PictureEnd` ends.
 - The values that the plugin reports (chorus phases, detuning, levels) change 30 times a second, not with every block: slow pages
   couldn't keep up with them.
-- `PresetMenu`, and the two repairs above in `StringSynth.cpp` and `AHDSREnvelope.cpp`.
+- `PresetMenu`, and the repairs above, most of them in `StringSynth.cpp`.
 - A CLAP id, features and the window's size in `DistrhoPluginInfo.h`.
 - `OscillatorBlepRect.cpp`, which nothing uses, isn't built. The original's `.travis.yml` is gone.

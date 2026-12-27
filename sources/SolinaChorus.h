@@ -5,7 +5,7 @@
 class SolinaChorus {
 public:
     void init(double sampleRate);
-    void clear() { fDelay.clear(); }
+    void clear() { fLfo.clear(); fDelay.clear(); }
     void process(const float *input, float *const outputs[2], unsigned count);
 
     bool getEnabled() const { return fEnabled; }

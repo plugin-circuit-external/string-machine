@@ -2,6 +2,8 @@
 #include "StringMachinePresets.hpp"
 #include "StringSynthDefs.h"
 #include "DenormalDisabler.h"
+#include <algorithm>
+#include <cmath>
 
 StringMachinePlugin::StringMachinePlugin()
     : Plugin(Parameter_Count, NumPresets, State_Count)
@@ -124,7 +126,7 @@ float StringMachinePlugin::getParameterValue(uint32_t index) const
     case pIdChoDepth2:
         return synth.getChorus().getLfo().get_depth2();
     case pIdChoModel:
-        return synth.getChorus().getAnalogMode();
+        return synth.getAnalogMode();
 
     case pIdMasterGain:
         return synth.getMasterGain();
@@ -263,7 +265,7 @@ void StringMachinePlugin::setParameterValue(uint32_t index, float value)
         synth.getChorus().getLfo().set_depth2(value);
         break;
     case pIdChoModel:
-        synth.getChorus().setAnalogMode((int)value);
+        synth.setAnalogMode((int)value);
         break;
 
     case pIdMasterGain:
@@ -349,6 +351,13 @@ void StringMachinePlugin::run(const float **, float **outputs, uint32_t totalFra
         synth.generate(outputsAtIndex, frames);
 
         frameIndex += frames;
+    }
+
+    // some hosts take a sample of 100 or more for a fault and silence it
+    const float highest = std::nextafter(100.0f, 0.0f);
+    for (unsigned c = 0; c < 2; ++c) {
+        for (uint32_t i = 0; i < totalFrames; ++i)
+            outputs[c][i] = std::isfinite(outputs[c][i]) ? std::max(-highest, std::min(highest, outputs[c][i])) : 0.0f;
     }
 
     for (unsigned c = 0; c < 2; ++c) {
