@@ -1,6 +1,7 @@
 // In the place of DGL's Cairo.hpp
 #pragma once
 #include "NanoVG.hpp"
+#include "SubWidget.hpp"
 #include <cairo/cairo.h>
 #include <vector>
 
@@ -17,7 +18,7 @@ struct cairo_t {
     std::vector<Step> path = {};
 };
 
-/** Draws on a widget as long as it exists: make one in onDisplay() */
+/** Draws on a widget as long as it exists: make one in onDisplay(). The top-level widget's begins the picture. */
 class WidgetDrawing {
 public:
     explicit WidgetDrawing(DGL::Widget &widget);
@@ -27,4 +28,14 @@ public:
 private:
     cairo_t fContext;
     DISTRHO_DECLARE_NON_COPYABLE(WidgetDrawing)
+};
+
+/** Ends the picture, so it has to be the last of the widgets. One NanoVG frame for all of them is much cheaper than one for each. */
+class PictureEnd : public DGL::SubWidget {
+public:
+    explicit PictureEnd(DGL::Widget *parent)
+        : DGL::SubWidget(parent) { setSize(parent->getSize()); }
+
+protected:
+    void onDisplay() override { cairoNanoVG().endFrame(); }
 };

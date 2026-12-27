@@ -31,6 +31,13 @@ public:
              const MidiEvent *midiEvents, uint32_t midiEventCount) override;
 
 private:
+    float currentOutputValue(uint32_t index) const;
+    void updateOutputValues();
+
+    // What the plugin reports about itself (phases, detuning, levels), 30 times a second: a host sends every change on to the editor
+    std::array<float, Parameter_Count> fOutputValues = {};
+    uint32_t fFramesToNextReport = 0;
+
     StringSynth fSynth;
     AmpFollower fOutputLevelFollower[2];
     std::array<float, Parameter_Count> fParameterDefaults;

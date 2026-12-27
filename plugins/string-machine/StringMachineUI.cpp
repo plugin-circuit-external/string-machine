@@ -155,11 +155,12 @@ StringMachineUI::StringMachineUI()
     for (unsigned i = 0; i < NumPresets; ++i)
         presetNames.push_back(Presets[i].name);
 
-    // the last one, so that its list lies over the rest
+    // the last one that draws, so that its list lies over the rest
     PresetMenu *pm = new PresetMenu(*fe, presetNames, 260, this);
     fPresetMenu.reset(pm);
     pm->setAbsolutePos(265, 12);
     pm->ChosenCallback = [this](unsigned index) { choosePreset(index); };
+    fPictureEnd.reset(new PictureEnd(this));
 
     fCurrentValues = getParameterDefaults();
     findCurrentPreset();
@@ -622,6 +623,7 @@ void StringMachineUI::enableDeveloperMode()
     fRandomizeButton.reset(randButton);
     randButton->setAbsolutePos(930, 6);
     randButton->TriggerCallback = [this]() { randomizeParameters(); };
+    fPictureEnd.reset(new PictureEnd(this)); // the last one again
 
     repaint();
 }

@@ -6,6 +6,7 @@
 #define stbi_load_from_memory dpf_stbi_load_from_memory
 #define stbi_image_free dpf_stbi_image_free
 #include "../../dpf/dgl/src/nanovg/stb_image.h"
+#include <cmath>
 #include <vector>
 
 using DGL::NanoVG;
@@ -26,20 +27,24 @@ NanoVG &cairoNanoVG()
 WidgetDrawing::WidgetDrawing(DGL::Widget &widget)
     : fContext{cairoNanoVG(), double(widget.getWidth()), double(widget.getHeight())}
 {
-    // DGL has moved the viewport to the widget. It still has the size of the window
+    NanoVG &vg = fContext.vg;
     const DGL::Size<uint> window = widget.getWindow().getSize();
     const double scale = window.getWidth() / double(DISTRHO_UI_DEFAULT_WIDTH);
     if (&widget == widget.getTopLevelWidget()) {
         fContext.width = DISTRHO_UI_DEFAULT_WIDTH;
         fContext.height = DISTRHO_UI_DEFAULT_HEIGHT;
+        vg.beginFrame(window.getWidth(), window.getHeight());
     }
-    fContext.vg.beginFrame(window.getWidth(), window.getHeight());
-    fContext.vg.scale(scale, scale);
+    vg.save();
+    vg.reset();
+    if (const DGL::SubWidget *const sub = dynamic_cast<const DGL::SubWidget *>(&widget))
+        vg.translate(std::round(sub->getAbsoluteX() * scale), std::round(sub->getAbsoluteY() * scale)); // whole pixels
+    vg.scale(scale, scale);
 }
 
 WidgetDrawing::~WidgetDrawing()
 {
-    fContext.vg.endFrame();
+    fContext.vg.restore();
 }
 
 ///

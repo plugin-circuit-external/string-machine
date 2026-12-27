@@ -15,6 +15,7 @@ StringMachinePlugin::StringMachinePlugin()
         setParameterValue(p, param.ranges.def);
         fParameterDefaults[p] = param.ranges.def;
     }
+    updateOutputValues();
 }
 
 StringMachinePlugin::~StringMachinePlugin()
@@ -132,6 +133,23 @@ float StringMachinePlugin::getParameterValue(uint32_t index) const
         return synth.getPolyphony();
 
     case pIdOutDetuneUpper:
+    case pIdOutDetuneLower:
+    case pIdOutChorusPhase1:
+    case pIdOutChorusPhase2:
+    case pIdOutMasterLevel1:
+    case pIdOutMasterLevel2:
+        return fOutputValues[index];
+
+    default:
+        DISTRHO_SAFE_ASSERT(false);
+        return 0.0;
+    }
+}
+
+float StringMachinePlugin::currentOutputValue(uint32_t index) const
+{
+    switch (index) {
+    case pIdOutDetuneUpper:
         return fSynth.getLastDetuneUpper();
     case pIdOutDetuneLower:
         return fSynth.getLastDetuneLower();
@@ -147,9 +165,14 @@ float StringMachinePlugin::getParameterValue(uint32_t index) const
     }
 
     default:
-        DISTRHO_SAFE_ASSERT(false);
         return 0.0;
     }
+}
+
+void StringMachinePlugin::updateOutputValues()
+{
+    for (uint32_t p = pIdOutDetuneUpper; p <= pIdOutMasterLevel2; ++p)
+        fOutputValues[p] = currentOutputValue(p);
 }
 
 void StringMachinePlugin::setParameterValue(uint32_t index, float value)
@@ -333,6 +356,13 @@ void StringMachinePlugin::run(const float **, float **outputs, uint32_t totalFra
         const float *output = outputs[c];
         for (uint32_t i = 0; i < totalFrames; ++i)
             follower.process(output[i]);
+    }
+
+    if (fFramesToNextReport > totalFrames)
+        fFramesToNextReport -= totalFrames;
+    else {
+        fFramesToNextReport = uint32_t(getSampleRate() / 30);
+        updateOutputValues();
     }
 }
 

@@ -15,6 +15,7 @@ class SkinTriggerButton;
 class SkinIndicator;
 class PlotView;
 class PresetMenu;
+class PictureEnd;
 class FontEngine;
 
 ///
@@ -89,5 +90,6 @@ private:
 
     bool fDeveloperMode = false;
     std::unique_ptr<SkinTriggerButton> fRandomizeButton;
+    std::unique_ptr<PictureEnd> fPictureEnd;
     std::minstd_rand fRandomGenerator;
 };

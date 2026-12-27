@@ -44,7 +44,9 @@ Not tested: the page in a native host, touch.
 
 - DPF is updated from f24e531 to 461ea6d, which the kit needs.
 - The editor's drawing code is written for Cairo. `cairo/` has the few functions of it that are used, drawn with DPF's NanoVG. The
-  text goes through NanoVG too (`FontEngine`).
+  text goes through NanoVG too (`FontEngine`). All widgets are drawn in one NanoVG frame, which `PictureEnd` ends.
+- The values that the plugin reports (chorus phases, detuning, levels) change 30 times a second, not with every block: slow pages
+  couldn't keep up with them.
 - `PresetMenu`, and the two repairs above in `StringSynth.cpp` and `AHDSREnvelope.cpp`.
 - A CLAP id, features and the window's size in `DistrhoPluginInfo.h`.
 - `OscillatorBlepRect.cpp`, which nothing uses, isn't built. The original's `.travis.yml` is gone.
