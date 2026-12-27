@@ -7,6 +7,8 @@ void AHDSREnvelope::init(const Settings *settings, double sampleRate)
     fSettings = settings;
     fTrigger = 0;
 
+    // calculate all rates again, the sample rate may be another one
+    fAttack = fHold = fDecay = fRelease = -1;
     updateRates();
     clear();
 }

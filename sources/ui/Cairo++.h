@@ -6,7 +6,6 @@
 #include <memory>
 #include <cmath>
 
-cairo_surface_t *cairo_image_surface_create_from_png_data(const char *data, unsigned length);
 void cairo_set_source_rgba8(cairo_t *cr, ColorRGBA8 c);
 
 struct cairo_surface_deleter;

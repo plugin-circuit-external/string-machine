@@ -54,7 +54,7 @@ void SkinIndicator::setTextFont(const Font &font)
 void SkinIndicator::onDisplay()
 {
     const KnobSkin &skin = fSkin;
-    cairo_t *cr = static_cast<const CairoGraphicsContext &>(getGraphicsContext()).handle;
+    WidgetDrawing cr(*this);
 
     int w = getWidth();
     int h = getHeight();

@@ -7,8 +7,10 @@
 #include "ui/components/SkinTriggerButton.hpp"
 #include "ui/components/SkinIndicator.hpp"
 #include "ui/components/PlotView.hpp"
+#include "ui/components/PresetMenu.hpp"
 #include "ui/FontEngine.h"
 #include "ui/Cairo++.h"
+#include "Cairo.hpp"
 #include <array>
 #include <cstdio>
 
@@ -16,7 +18,7 @@ static constexpr ColorRGBA8 bgColor{0xbd, 0xbc, 0xb5, 0xff};
 
 ///
 StringMachineUI::StringMachineUI()
-    : UI(MainLayout::window_TopLevel.w, MainLayout::window_TopLevel.h),
+    : UI(MainLayout::window_TopLevel.w, MainLayout::window_TopLevel.h, true),
       fSkinKnob(Artwork::knobData, Artwork::knobDataSize, 31),
       fSkinSlider(Artwork::sliderData, Artwork::sliderDataSize, 31),
       fSkinToggleButton(Artwork::toggle_buttonData, Artwork::toggle_buttonDataSize, 2),
@@ -148,6 +150,19 @@ StringMachineUI::StringMachineUI()
     pv->setAbsolutePos(MainLayout::plot_Env.x, MainLayout::plot_Env.y);
     pv->setSize(MainLayout::plot_Env.w, MainLayout::plot_Env.h);
     pv->DataCallback = [this](float *d, unsigned n) { computeAdsrPlot(d, n); };
+
+    std::vector<std::string> presetNames;
+    for (unsigned i = 0; i < NumPresets; ++i)
+        presetNames.push_back(Presets[i].name);
+
+    // the last one, so that its list lies over the rest
+    PresetMenu *pm = new PresetMenu(*fe, presetNames, 260, this);
+    fPresetMenu.reset(pm);
+    pm->setAbsolutePos(265, 12);
+    pm->ChosenCallback = [this](unsigned index) { choosePreset(index); };
+
+    fCurrentValues = getParameterDefaults();
+    findCurrentPreset();
 }
 
 StringMachineUI::~StringMachineUI()
@@ -158,7 +173,7 @@ void StringMachineUI::onDisplay()
 {
     FontEngine &fe = *fFontEngine;
 
-    cairo_t *cr = static_cast<const CairoGraphicsContext &>(getGraphicsContext()).handle;
+    WidgetDrawing cr(*this);
     cairo_set_source_rgba8(cr, bgColor);
     cairo_paint(cr);
 
@@ -322,12 +337,51 @@ void StringMachineUI::programLoaded(uint32_t index)
 {
     DISTRHO_SAFE_ASSERT_RETURN(index < NumPresets, );
 
-    std::array<float, Parameter_Count> values = getParameterDefaults();
-    for (const Preset::Parameter *pp = Presets[index].parameters; pp->id != -1; ++pp)
-        values[pp->id] = pp->value;
+    const std::array<float, Parameter_Count> values = getPresetValues(index);
 
     for (unsigned p = 0; p < Parameter_Count; ++p)
         parameterChanged(p, values[p]);
+}
+
+std::array<float, Parameter_Count> StringMachineUI::getPresetValues(unsigned index) const
+{
+    std::array<float, Parameter_Count> values = getParameterDefaults();
+    for (const Preset::Parameter *pp = Presets[index].parameters; pp->id != -1; ++pp)
+        values[pp->id] = pp->value;
+    return values;
+}
+
+void StringMachineUI::choosePreset(unsigned index)
+{
+    const std::array<float, Parameter_Count> values = getPresetValues(index);
+
+    for (unsigned p = 0; p < Parameter_Count; ++p) {
+        if (fParameters[p].hints & kParameterIsOutput)
+            continue;
+        editParameter(p, true);
+        setParameterValue(p, values[p]);
+        editParameter(p, false);
+        parameterChanged(p, values[p]);
+    }
+}
+
+void StringMachineUI::findCurrentPreset()
+{
+    int current = -1;
+
+    for (unsigned i = 0; i < NumPresets && current < 0; ++i) {
+        const std::array<float, Parameter_Count> values = getPresetValues(i);
+        bool same = true;
+        for (unsigned p = 0; p < Parameter_Count && same; ++p) {
+            const Parameter &param = fParameters[p];
+            same = (param.hints & kParameterIsOutput) ||
+                std::fabs(values[p] - fCurrentValues[p]) <= 1e-5f * (param.ranges.max - param.ranges.min);
+        }
+        if (same)
+            current = i;
+    }
+
+    fPresetMenu->setCurrent(current);
 }
 
 void StringMachineUI::uiIdle()
@@ -348,6 +402,11 @@ bool StringMachineUI::onKeyboard(const KeyboardEvent &event)
 void StringMachineUI::updateParameterValue(uint32_t index, float value)
 {
     DISTRHO_SAFE_ASSERT_RETURN(index < Parameter_Count,);
+
+    if (!(fParameters[index].hints & kParameterIsOutput) && fCurrentValues[index] != value) {
+        fCurrentValues[index] = value;
+        findCurrentPreset();
+    }
 
     SkinIndicator *vd = fValueDisplayForParameter[index].get();
     if (vd)

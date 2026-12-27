@@ -1,0 +1,31 @@
+title = "String machine"
+description = "Emulation of an electronic string ensemble synthesizer, with an analog-style chorus"
+authors = ["Jean Pierre Cimalando"]
+license = "GPL-2.0-or-later"
+homepage = "https://github.com/jpcima/string-machine"
+version = "0.1.1" # of the sources: 0.1.1 (dev) in the README. The only release is 0.1.0, which sounds different
+
+[upstream]
+repository = "https://github.com/jpcima/string-machine"
+commit = "7050cb1516fbaf5aaaa2c6cc9999fe5ac100d746" # the newest, of 2022
+changes = "Built for WebAssembly, with the editor as a separate web module, a list of the presets, and fixes for hanging notes and changes of sample rate."
+
+[[component]]
+name = "Proggy Tiny and Proggy Square"
+kind = "font"
+license = "MIT"
+url = "https://github.com/bluescan/proggyfonts"
+notice = ["wclap/ProggyFonts-LICENSE.txt"]
+
+[[component]]
+name = "Faust libraries (in the generated DSP)"
+license = "MIT AND LGPL-2.1-or-later WITH LGPL-3.0-linking-exception" # their exceptions allow any licence for compiled code
+url = "https://github.com/grame-cncm/faustlibraries"
+notice = ["wclap/faustlibraries-LICENSE.txt"]
+
+[[component]]
+name = "Parts of the engine and the editor"
+license = "BSL-1.0"
+url = "https://github.com/jpcima/string-machine"
+paths = ["sources/dsp/AmpFollower.h", "sources/ui/Geometry.h", "sources/ui/geometry"]
+notice = ["LICENSE"]

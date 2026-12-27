@@ -1,19 +1,15 @@
 #pragma once
-#include "Fontstash.h"
 #include "Color.h"
 #include "Geometry.h"
 #include "Cairo++.h"
 #include <cstdint>
+#include <string>
 
 struct Font;
 
 ///
 class FontEngine {
 public:
-    FontEngine();
-    FontEngine(unsigned width, unsigned height);
-    ~FontEngine();
-
     bool addFont(const char *name, const uint8_t *data, unsigned size);
 
     enum Align {
@@ -29,21 +25,8 @@ public:
         AlignBottomRight = AlignBottom | AlignRight,
     };
 
-    void draw(cairo_t *cr, const char *text, const Font &font, double x, double y);
     void drawInBox(cairo_t *cr, const char *text, const Font &font, const Rect &box, int align);
     void drawInBox(cairo_t *cr, const char *text, const Font &font, const RectF &box, int align);
-
-private:
-    static int renderCreate(void *uptr, int width, int height);
-    static int renderResize(void *uptr, int width, int height);
-    static void renderUpdate(void *uptr, int *rect, const unsigned char *data);
-    static void renderDraw(void *uptr, const FONSquad *quads, const unsigned int *colors, int nquads);
-    static void renderDelete(void *uptr);
-
-private:
-    FONScontext_u fContext;
-    cairo_surface_u fAtlas;
-    cairo_t *fDrawingContext = nullptr;
 };
 
 ///

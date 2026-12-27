@@ -15,7 +15,7 @@ void PlotView::invalidateData()
 
 void PlotView::onDisplay()
 {
-    cairo_t *cr = static_cast<const CairoGraphicsContext &>(getGraphicsContext()).handle;
+    WidgetDrawing cr(*this);
 
     unsigned w = getWidth();
     unsigned h = getHeight();

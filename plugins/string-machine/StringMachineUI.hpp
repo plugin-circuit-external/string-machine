@@ -14,6 +14,7 @@ class SkinToggleButton;
 class SkinTriggerButton;
 class SkinIndicator;
 class PlotView;
+class PresetMenu;
 class FontEngine;
 
 ///
@@ -33,6 +34,9 @@ protected:
 private:
     void updateParameterValue(uint32_t index, float value);
     std::array<float, Parameter_Count> getParameterDefaults() const;
+    std::array<float, Parameter_Count> getPresetValues(unsigned index) const;
+    void choosePreset(unsigned index);
+    void findCurrentPreset();
 
     SkinSlider *createKnobForParameter(unsigned index, const Rect &bounds, const KnobSkin &skin);
     SkinToggleButton *createToggleButtonForParameter(unsigned index, const Rect &bounds, const KnobSkin &skin);
@@ -74,6 +78,8 @@ private:
     std::unique_ptr<SkinIndicator> fOscDetuneDisplay[2];
     std::unique_ptr<SkinIndicator> fVuDisplay[2];
     std::unique_ptr<PlotView> fAdsrView;
+    std::unique_ptr<PresetMenu> fPresetMenu;
+    std::array<float, Parameter_Count> fCurrentValues = {};
 
     Parameter fParameters[Parameter_Count];
 

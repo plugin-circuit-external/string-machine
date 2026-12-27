@@ -1,5 +1,7 @@
 # string-machine
 
+This fork is a modified version: it adds a WebAssembly build ([WebCLAP](https://github.com/WebCLAP)) of [string-machine](https://github.com/jpcima/string-machine), see [wclap/NOTES.md](wclap/NOTES.md). It is not an official build. The licence is the original's, GPL-2.0-or-later.
+
 This is a virtual-analog string ensemble synthesizer.
 
 This implementation is based on a digital model designed by Peter Whiting.

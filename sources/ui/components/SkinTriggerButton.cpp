@@ -45,7 +45,7 @@ bool SkinTriggerButton::onMouse(const MouseEvent &event)
 void SkinTriggerButton::onDisplay()
 {
     const KnobSkin &skin = fSkin;
-    cairo_t *cr = static_cast<const CairoGraphicsContext &>(getGraphicsContext()).handle;
+    WidgetDrawing cr(*this);
 
     int w = getWidth();
     int h = getHeight();

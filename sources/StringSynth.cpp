@@ -265,6 +265,9 @@ void StringSynth::setPolyphony(int value)
 
 void StringSynth::noteOn(unsigned channel, unsigned note, unsigned vel)
 {
+    // one note-off ends one voice: a second voice on the same key would never end
+    noteOff(channel, note, 0);
+
     Voice &voice = allocNewVoice();
     TRACE_ALLOC("Play %u note=%s", voice.id, MidiNoteName[note]);
 
