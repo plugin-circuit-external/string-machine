@@ -4,10 +4,26 @@ A WCLAP port of [string-machine](https://github.com/jpcima/string-machine) by Je
 
 It is made from the newest commit, 7050cb1 of February 2022, not from the only release, 0.1.0 of 2019. The README's change log calls
 these sources "0.1.1 (dev)", so that is the version here. They sound different from 0.1.0: other ranges, a new envelope, new filters and
-the analog chorus. Licence: GPL-2.0-or-later, as the plugin itself states (the LICENSE file is only for parts of the code).
+the analog chorus.
 
 Build: `git submodule update --init dpf`, in `dpf` the same for `dgl/src/pugl-upstream`, then `scripts/build-port.sh ../string-machine` in
 `circuit-forge`. The repository's two chorus effects have no editor and aren't built.
+
+## Licence
+
+GPL-2.0-or-later, as the plugin itself states. The original has no copy of the GPL, so `COPYING` is added here. The LICENSE file is only for parts of
+the code.
+
+Some of the engine is written in Faust (`sources/dsp/*.dsp`). The generated code (`gen/dsp`) contains functions of Faust's libraries by Julius O.
+Smith III, Bart Brouns and GRAME; `faustlibraries-LICENSE.txt` names each. The licences of most of them allow any licence for generated code.
+Not so `maxmsp.lib`, from which the low-pass before the digital chorus and the high shelf are: it was under the plain LGPL 2.1 or later when the code was generated
+(31 December 2019 to 14 January 2020), and got the exception for generated code on 30 January 2020. The LGPL lets its code be part of a GPL plugin if the
+source and the licence come along: both are here (`faust/maxmsp.lib`, unmodified, `maxmsp-LICENSE.txt` and `LGPL-2.1.txt`).
+
+To change the Faust code, generate `gen/dsp` anew with `make dsp`. That needs [Faust](https://github.com/grame-cncm/faust),
+[faustpp](https://github.com/jpcima/faustpp) and the [libraries](https://github.com/grame-cncm/faustlibraries) at 6ef22bf, whose `maxmsp.lib` is the same as
+the one here. The original doesn't say which versions of Faust and faustpp it used. Faust 2.95.5 compiles all six files
+with these libraries; faustpp wasn't tried. The build doesn't need any of it.
 
 ## What works
 

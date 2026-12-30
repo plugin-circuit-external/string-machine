@@ -21,7 +21,20 @@ notice = ["wclap/ProggyFonts-LICENSE.txt"]
 name = "Faust libraries (in the generated DSP)"
 license = "MIT AND LGPL-2.1-or-later WITH LGPL-3.0-linking-exception" # their exceptions allow any licence for compiled code
 url = "https://github.com/grame-cncm/faustlibraries"
+copyright = [
+    "Copyright (C) 2003-2019 by Julius O. Smith III",
+    "Bart Brouns",
+    "Copyright (C) 2003-2017 by GRAME, Centre National de Creation Musicale",
+]
 notice = ["wclap/faustlibraries-LICENSE.txt"]
+
+[[component]]
+name = "Faust's maxmsp.lib (low-pass and high shelf, in the generated DSP)"
+license = "LGPL-2.1-or-later" # without the exception when the DSP was generated
+url = "https://github.com/grame-cncm/faustlibraries"
+revision = "a76e34bc4c4ac848f96207b133f301dc19e778d4"
+copyright = ["Copyright (C) 2003-2011 GRAME, Centre National de Creation Musicale"]
+notice = ["wclap/maxmsp-LICENSE.txt", "wclap/LGPL-2.1.txt"]
 
 [[component]]
 name = "Parts of the engine and the editor"
