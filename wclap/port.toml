@@ -19,7 +19,7 @@ notice = ["wclap/ProggyFonts-LICENSE.txt"]
 
 [[component]]
 name = "Faust libraries (in the generated DSP)"
-license = "MIT AND LGPL-2.1-or-later WITH LGPL-3.0-linking-exception" # their exceptions allow any licence for compiled code
+license = "MIT AND LGPL-2.1-or-later WITH AdditionRef-Faust-exception" # their exceptions allow any licence for compiled code
 url = "https://github.com/grame-cncm/faustlibraries"
 copyright = [
     "Copyright (C) 2003-2019 by Julius O. Smith III",
